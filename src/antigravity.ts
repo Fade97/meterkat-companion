@@ -95,10 +95,14 @@ export const looksLikeAuthPrompt = (text: string) => authUrl.test(text) || authP
  * Child environment: no display and a no-op browser, so a signed-out CLI on a desktop cannot open a sign-in tab
  * on every retry. Keyring access goes through D-Bus, not the display. Windows has no equivalent switch; the
  * 24-hour backoff bounds it there.
+ * The CLI's own auto-updater is off: a poll run is due for an update check every 15 minutes, and on Windows the
+ * update process it spawns opens a console window over whatever is in front, a fullscreen game included. The CLI
+ * only accepts "true" here; "1" leaves the updater on.
  */
 export function childEnvironment(env: NodeJS.ProcessEnv = process.env, platform = process.platform): NodeJS.ProcessEnv {
   const { DISPLAY: _display, WAYLAND_DISPLAY: _wayland, BROWSER: _browser, ...rest } = env;
-  return platform === "win32" ? rest : { ...rest, BROWSER: "true" };
+  const quiet = { ...rest, AGY_CLI_DISABLE_AUTO_UPDATE: "true" };
+  return platform === "win32" ? quiet : { ...quiet, BROWSER: "true" };
 }
 
 function lastJsonObject(stdout: string): any {
