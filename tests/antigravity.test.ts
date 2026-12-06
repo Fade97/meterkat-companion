@@ -198,9 +198,9 @@ test("a CLI version that ran a model turn is latched until the version changes",
     assert.equal(JSON.parse(readFileSync(join(directory, "state", "antigravity.json"), "utf8")).inferenceSeenVersion, undefined);
   });
 });
-test("the CLI runs in an empty temporary directory without a display or browser", async () => {
-  assert.deepEqual(childEnvironment({ PATH: "/bin", HOME: "/h", DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0", BROWSER: "firefox" }, "linux"), { PATH: "/bin", HOME: "/h", BROWSER: "true" });
-  assert.deepEqual(childEnvironment({ PATH: "C:\\bin", BROWSER: "x" }, "win32"), { PATH: "C:\\bin" });
+test("the CLI runs in an empty temporary directory without a display, browser or self-update", async () => {
+  assert.deepEqual(childEnvironment({ PATH: "/bin", HOME: "/h", DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0", BROWSER: "firefox" }, "linux"), { PATH: "/bin", HOME: "/h", BROWSER: "true", AGY_CLI_DISABLE_AUTO_UPDATE: "true" });
+  assert.deepEqual(childEnvironment({ PATH: "C:\\bin", BROWSER: "x" }, "win32"), { PATH: "C:\\bin", AGY_CLI_DISABLE_AUTO_UPDATE: "true" });
   await withStub({ AGY_STUB_MODE: "usage", DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0" }, async (_log, directory) => {
     const envLog = join(directory, "env.log"); process.env.AGY_STUB_ENV_LOG = envLog;
     assert.equal((await readAntigravityUsage()).state, "ok");
